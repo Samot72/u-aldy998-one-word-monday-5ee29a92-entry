@@ -82,6 +82,13 @@ function main(): void {
   if (roundTripped !== WORD) {
     throw new Error("entry did not survive the round trip");
   }
+  // The gate counts characters, but the file is bytes: prove the UTF-8
+  // byte length matches the character count for this ASCII word, so a
+  // future edit that smuggles in a multi-byte character fails loudly
+  // here instead of silently changing what the judge reads.
+  if (Buffer.byteLength(roundTripped, "utf8") !== count) {
+    throw new Error("entry byte length does not match character count");
+  }
   console.log(`wrote ${count} characters to ${outPath}`);
 }
 
